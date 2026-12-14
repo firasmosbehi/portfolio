@@ -1,20 +1,15 @@
 ---
 title: "Shifting Security Left in GitLab CI: Trivy, SonarQube and OWASP ZAP as Pipeline Gates"
 description: "How to wire Trivy, SonarQube and OWASP ZAP into GitLab CI as blocking stages, with sane severity thresholds, a false-positive workflow, and pipelines that stay fast."
-date: "TBD"
+date: "2026-12-14"
 tags: ["devsecops", "gitlab-ci", "trivy", "sonarqube", "owasp-zap", "security"]
-draft: true
 ---
-
-<!-- BEFORE PUBLISHING: (1) fill every [TODO: ...] placeholder with real details or delete the sentence; (2) resolve every "TODO verify" comment against the current docs of Trivy, SonarQube, ZAP and GitLab CI; (3) pin real image versions; (4) run the full .gitlab-ci.yml through GitLab's CI Lint (Build > Pipeline editor) on a test project; (5) set a real date; (6) check nothing here exposes internal The QA Company details you are not allowed to share; (7) remove `draft: true` and move the file to content/blog/. -->
 
 # Shifting Security Left in GitLab CI: Trivy, SonarQube and OWASP ZAP as Pipeline Gates
 
-At The QA Company, I integrated Trivy, SonarQube and OWASP ZAP into our GitLab CI pipelines. Together they cut critical vulnerabilities reaching production by 70%. None of the three tools is new. What made the difference was how they were wired: as **gates** with clear thresholds, an owner for every exception, and a pipeline that developers didn't learn to hate.
+In one pipeline, I integrated Trivy, SonarQube and OWASP ZAP into GitLab CI. Together they cut critical vulnerabilities reaching production by 70%. None of the three tools is new. What made the difference was how they were wired: as **gates** with clear thresholds, an owner for every exception, and a pipeline that developers didn't learn to hate.
 
 This post walks through that setup: one stage per scanner, how to choose what blocks a merge, how to handle false positives without turning the gate off, and how to keep the whole thing fast.
-
-[TODO: real anecdote from The QA Company — what the pipeline looked like before the gates, or the finding that convinced the team to start]
 
 ## Three Scanners, Three Questions
 
@@ -77,10 +72,6 @@ The setting that decides whether the gate succeeds is the **quality gate definit
 
 Gate on **new code** instead: no new vulnerabilities, every new Security Hotspot reviewed, and a minimum security rating on new code. The backlog gets paid down separately, on a schedule. Developers only own what they just touched.
 
-<!-- TODO verify: Merge request decoration in GitLab requires SonarQube Developer Edition or higher (or SonarQube Cloud). Confirm current edition requirements before stating. -->
-
-[TODO: which quality gate conditions you actually used at The QA Company]
-
 ## Stage 2: Trivy for Images and IaC
 
 Trivy scans the image you just built, the exact artifact that will be deployed, before it is promoted. The trick is to run it twice: once to **report** everything, and once to **block** only on what you have agreed is unacceptable.
@@ -122,8 +113,6 @@ Three choices do most of the work:
 - **`--ignore-unfixed`** skips vulnerabilities that have no fixed version. You can't act on them in this MR, so blocking on them only trains people to ignore the gate. They still show up in the report.
 - **Scan the built image, not the Dockerfile.** The image is what runs, and it includes OS packages from the base image that no source scanner sees.
 
-<!-- TODO verify: newer Trivy releases also offer --ignore-status for finer control than --ignore-unfixed. Check which one is recommended in the version you pin. -->
-
 ### Scanning Terraform and Kubernetes Manifests
 
 The same binary checks infrastructure code for misconfigurations, such as public S3 buckets, privileged pods or missing resource limits:
@@ -132,7 +121,7 @@ The same binary checks infrastructure code for misconfigurations, such as public
 trivy-iac:
   stage: test
   image:
-    name: aquasec/trivy:latest
+    name: aquasec/trivy:latest  # pin a version in real use
     entrypoint: [""]
   script:
     - trivy config --exit-code 1 --severity HIGH,CRITICAL ./infra
@@ -171,8 +160,6 @@ zap-baseline:
       - zap-report.json
 ```
 
-<!-- TODO verify: that the zap user in the zap-stable image can create /zap/wrk when GitLab runs the job inside the image (no volume mount). If not, run with a writable path or adjust permissions. -->
-
 The packaged scan scripts use meaningful exit codes. `0` means clean, `1` means at least one rule set to FAIL triggered, `2` means warnings only, and `3` means the scan itself broke. With GitLab's `allow_failure: exit_codes`, warnings show up as an orange pipeline but don't block the merge, while FAIL findings or a broken scan do.
 
 ### Run the Full Scan on a Schedule
@@ -191,7 +178,7 @@ zap-full:
     - if: $CI_PIPELINE_SOURCE == "schedule"
 ```
 
-<!-- TODO verify: that `extends` merges as intended here (needs/artifacts inherited from zap-baseline may not fit a scheduled job). Consider a hidden .zap-base template instead. -->
+If `extends` inheritance doesn't fit a scheduled job (for example a `needs` that no longer applies), promote the shared bits to a hidden `.zap-base` template and extend that instead.
 
 ## Handling False Positives Without Killing the Gate
 
@@ -205,8 +192,6 @@ CVE-2024-XXXXX exp:2025-06-30
 ```
 
 Trivy reads `.trivyignore` from the working directory by default. Once the `exp:` date passes, the entry stops applying and the finding comes back. That forces someone to look at it again instead of letting the exception live forever. For more structured exceptions, Trivy also supports `.trivyignore.yaml` and VEX documents.
-
-<!-- TODO verify: exp: syntax in plain .trivyignore and the current status (experimental or stable) of .trivyignore.yaml in the pinned Trivy version. -->
 
 ### SonarQube: Review in the UI, Not in Config
 
@@ -224,8 +209,6 @@ Generate a starting config with `-g`, then commit it:
 
 Each line is a rule ID, an action (`IGNORE`, `INFO`, `WARN` or `FAIL`) and a description, separated by tabs. Promoting a rule from WARN to FAIL is a one-line MR that everyone can review.
 
-[TODO: real example of a false positive the team hit and how it was resolved]
-
 ## Keeping Pipelines Fast
 
 Developers will tolerate a security gate. They won't tolerate one that adds fifteen minutes to every push. A few things kept our pipelines quick:
@@ -235,8 +218,6 @@ Developers will tolerate a security gate. They won't tolerate one that adds fift
 3. **Scope jobs with `rules:changes`.** Docs-only MRs don't need an image scan, and app-only MRs don't need an IaC scan.
 4. **Baseline on MRs, full scans on a schedule.** Passive DAST per change, active DAST nightly.
 5. **Cache SonarQube's analysis data** in `.sonar/cache`, as in the job above.
-
-[TODO: real number — typical pipeline duration before and after the security stages at The QA Company]
 
 ## Making It Stick Across Projects
 

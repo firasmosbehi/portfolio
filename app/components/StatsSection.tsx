@@ -1,6 +1,6 @@
 const stats = [
-  { value: '70%', label: 'fewer critical vulns reaching prod' },
-  { value: '99.95%', label: 'uptime across EKS environments' },
+  { value: '−70%', label: 'critical vulns reaching prod (QA pipelines)' },
+  { value: '99.95%', label: 'uptime across managed EKS environments' },
   { value: '50+', label: 'services rotated onto Vault' },
   { value: '−60%', label: 'mean time to detect incidents' },
 ];

@@ -3,10 +3,13 @@ import Link from 'next/link';
 const whoami = [
   ['name', 'Firas Mosbehi'],
   ['role', 'DevSecOps Engineer'],
+  ['exp', '3+ yrs · security-gated pipelines'],
   ['stack', 'k8s · aws · terraform · vault'],
   ['focus', 'supply-chain security, gitops'],
-  ['status', '● shipping'],
+  ['status', '● booking contract work'],
 ];
+
+const techStrip = ['Kubernetes', 'AWS EKS', 'Terraform', 'ArgoCD', 'Vault', 'Docker', 'CI/CD', 'Trivy · ZAP · SonarQube'];
 
 export default function Hero() {
   return (
@@ -18,7 +21,7 @@ export default function Hero() {
       <div className="min-w-0">
         <p className="mb-7 font-mono text-[13px] text-muted flex items-center gap-2.5">
           <span aria-hidden="true" className="w-2 h-2 rounded-full bg-accent" />
-          open to new roles · saint-étienne, fr
+          available for contract work · saint-étienne, fr · remote
         </p>
         <h1
           id="hero-title"
@@ -27,26 +30,41 @@ export default function Hero() {
           I build cloud platforms that ship fast and <span className="text-accent">fail safe</span>.
         </h1>
         <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-          DevSecOps engineer at The QA Company. Kubernetes, AWS and Terraform — with security gates
-          wired into every pipeline, not bolted on after.
+          DevSecOps engineer with 3+ years hardening Kubernetes, AWS and CI/CD — security gates
+          wired into every pipeline, not bolted on after. Available for contract work and
+          security-focused platform builds.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 h-12 px-5 rounded-lg bg-fill text-on-fill font-semibold"
           >
-            Get in touch <span aria-hidden="true">→</span>
+            Book a call <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            href="/projects"
+            className="inline-flex items-center h-12 px-5 rounded-lg border border-line font-medium hover:border-muted transition-colors"
+          >
+            View case studies
           </Link>
           <a
             href="/cv.pdf"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Download CV (PDF)"
-            className="inline-flex items-center h-12 px-5 rounded-lg border border-line font-medium hover:border-muted transition-colors"
+            className="inline-flex items-center h-12 px-4 font-mono text-[13px] text-muted hover:text-accent transition-colors"
           >
-            Download CV
+            cv.pdf ↓
           </a>
         </div>
+        <ul className="mt-12 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted" aria-label="Core technologies">
+          {techStrip.map((t) => (
+            <li key={t} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="w-1 h-1 rounded-full bg-accent" />
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div

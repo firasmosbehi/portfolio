@@ -2,24 +2,28 @@ import Link from 'next/link';
 
 const projects = [
   {
-    name: 'envguard',
-    desc: 'Go CLI that validates .env files against declarative YAML schemas — misconfig fails before prod.',
-    tags: 'go / cli / devex',
-  },
-  {
-    name: 'portman',
-    desc: 'Cross-platform CLI to list, kill and watch local ports. Ends “port 3000 is already in use”.',
-    tags: 'go / cli / dev tools',
-  },
-  {
     name: 'taskboard-kubernetes',
-    desc: 'Production-style EKS platform: ArgoCD GitOps, Gateway API on an AWS ALB, full observability stack.',
+    desc: 'Production-grade EKS platform built from scratch: ArgoCD GitOps, Gateway API on an AWS ALB, Terraform for all infra, full observability stack.',
     tags: 'kubernetes / aws eks / argocd / terraform',
+    study: '/blog/gitops-argocd-practical-guide',
+  },
+  {
+    name: 'envguard',
+    desc: 'Go CLI that validates .env files against declarative YAML schemas — misconfiguration fails in CI, not in prod.',
+    tags: 'go / cli / security',
+    study: '/blog/envguard-dotenv-validation',
   },
   {
     name: 'optimized-dockerfiles',
-    desc: 'Hardened multi-stage Dockerfiles for popular frameworks — images up to 90% smaller.',
-    tags: 'docker / security / next.js / fastapi',
+    desc: 'Hardened multi-stage Dockerfiles for 10+ frameworks — images up to 90% smaller, non-root, minimal attack surface.',
+    tags: 'docker / supply-chain / security',
+    study: '/blog/docker-image-optimization-case-study',
+  },
+  {
+    name: 'revolut-mcp',
+    desc: 'Go MCP server for the Revolut Business API — read-only by default; payment operations require explicit approval.',
+    tags: 'go / mcp / least-privilege',
+    study: null,
   },
 ];
 
@@ -38,22 +42,32 @@ export default function SelectedWork() {
       <ul className="grid sm:grid-cols-2 gap-px bg-line border border-line rounded-xl overflow-hidden">
         {projects.map((p, i) => (
           <li key={p.name} className="bg-bg hover:bg-surface transition-colors">
-            <a
-              href={`https://github.com/firasmosbehi/${p.name}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-7 flex flex-col gap-3.5 h-full min-h-56"
-            >
+            <div className="group p-7 flex flex-col gap-3.5 h-full min-h-56">
               <span aria-hidden="true" className="flex justify-between font-mono text-xs text-muted">
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <span>github ↗</span>
               </span>
-              <span className="text-[22px] font-semibold tracking-tight group-hover:text-accent transition-colors">
+              <a
+                href={`https://github.com/firasmosbehi/${p.name}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[22px] font-semibold tracking-tight group-hover:text-accent transition-colors"
+              >
                 {p.name}
-              </span>
+              </a>
               <span className="text-[15px] leading-relaxed text-muted grow">{p.desc}</span>
-              <span className="font-mono text-xs text-muted">{p.tags}</span>
-            </a>
+              <span className="flex items-center justify-between gap-3">
+                <span className="font-mono text-xs text-muted">{p.tags}</span>
+                {p.study ? (
+                  <Link
+                    href={p.study}
+                    className="font-mono text-xs text-accent hover:underline shrink-0"
+                  >
+                    case study →
+                  </Link>
+                ) : null}
+              </span>
+            </div>
           </li>
         ))}
       </ul>
